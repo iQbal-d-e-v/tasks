@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Day Burn Clock</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: #0f0f0f;
+      color: white;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #clock {
+      max-width: 260px;
+      max-height: 260px;
+    }
+
+    /* NAVBAR */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 12px 0;
+      display: flex;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .home-btn {
+      padding: 10px 22px;
+      font-size: 1.1rem;
+      background: #6d28d9;
+      border-radius: 12px;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Mobile Improvements */
+    @media (max-width: 500px) {
+      .home-btn {
+        padding: 14px 30px;
+        font-size: 1.2rem;
+        border-radius: 14px;
+      }
+
+      #clock {
+        max-width: 230px;
+        max-height: 230px;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<div class="top-nav">
+  <a href="index.html" class="home-btn"> Home </a>
+</div>
+
+<!-- Clock -->
+<canvas id="clock" width="300" height="300"></canvas>
+
+<!-- Motivational Line -->
+<p class="mt-6 text-center text-lg font-semibold opacity-90">
+  You can't afford to be mediocre. Middle class ends here.
+</p>
+
+<script>
+const canvas = document.getElementById("clock");
+const ctx = canvas.getContext("2d");
+const cx = canvas.width / 2;
+const cy = canvas.height / 2;
+const radius = 120;
+
+const passedText = document.createElement("p");
+const remainingText = document.createElement("p");
+
+passedText.className = "mt-4 text-lg font-medium text-center opacity-90";
+remainingText.className = "text-lg font-medium text-center opacity-70";
+
+document.body.appendChild(passedText);
+document.body.appendChild(remainingText);
+
+function formatTime(seconds) {
+  let h = Math.floor(seconds / 3600);
+  let m = Math.floor((seconds % 3600) / 60);
+  return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
+}
+
+function draw() {
+  const now = new Date();
+  const secondsPassed = now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds();
+  const secondsRemaining = 86400 - secondsPassed;
+
+  const fraction = secondsPassed / 86400;
+  const angle = fraction * 2 * Math.PI - Math.PI / 2;
+
+  // Update text under clock
+  passedText.innerText = `Time Passed: ${formatTime(secondsPassed)}`;
+  remainingText.innerText = `Time Remaining: ${formatTime(secondsRemaining)}`;
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // Background ring
+  ctx.beginPath();
+  ctx.arc(cx,cy,radius,0,2*Math.PI);
+  ctx.lineWidth = 22;
+  ctx.strokeStyle = "#333";
+  ctx.stroke();
+
+  // Burn arc
+  ctx.beginPath();
+  ctx.arc(cx,cy,radius,-Math.PI/2, angle, false);
+  ctx.lineWidth = 22;
+  ctx.strokeStyle = "#ff6b6b";
+  ctx.lineCap = "round";
+  ctx.stroke();
+
+  // Spark
+  const sparkX = cx + radius * Math.cos(angle);
+  const sparkY = cy + radius * Math.sin(angle);
+
+  ctx.beginPath();
+  ctx.arc(sparkX, sparkY, 7, 0, 2 * Math.PI);
+  ctx.fillStyle = "#ffb300";
+  ctx.shadowColor = "#ffb300";
+  ctx.shadowBlur = 15;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  requestAnimationFrame(draw);
+}
+
+draw();
+</script>
+
+</body>
+</html>

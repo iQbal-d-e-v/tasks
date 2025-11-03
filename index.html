@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Dashboard</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+  background: #000;
+  color: #fff;
+  font-family: "Poppins", sans-serif;
+  margin: 0;
+  padding-top: 70px; /* space for fixed nav */
+}
+
+/* Fixed Top Navigation */
+.navbar {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  padding: 10px 0;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  z-index: 999;
+}
+
+.navbar a button {
+  background: rgba(255,255,255,0.13);
+  border: none;
+  padding: 10px 20px;
+  border-radius: 12px;
+  color: white;
+  font-size: 14px;
+  transition: 0.25s;
+}
+
+.navbar a button:hover {
+  background: #6d28d9;
+  transform: translateY(-2px);
+}
+
+/* Center section */
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Chart Box (Glass UI) */
+.chart-box {
+  width: 90%;
+  max-width: 360px;
+  height: 300px; /* ✅ FIXED SIZE — no more growing */
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(8px);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 0 25px rgba(138,43,226,0.35);
+}
+</style>
+</head>
+
+<body>
+
+<!-- ✅ FIXED NAVIGATION -->
+<div class="navbar">
+  <a href="index.html"><button>Dashboard</button></a>
+  <a href="tasks.html"><button>Tasks</button></a>
+  <a href="time.html"><button>Remaining Time</button></a>
+</div>
+
+<div class="main">
+
+<h1 class="text-xl font-semibold mb-4">Daily Progress</h1>
+
+<div class="chart-box">
+  <canvas id="radarChart"></canvas>
+  
+</div>
+
+<h2 class="text-lg font-semibold mt-8 mb-3">Monthly Progress</h2>
+
+<div class="chart-box" style="height: 260px; max-width: 360px;">
+  <canvas id="monthlyChart"></canvas>
+</div>
+
+</div>
+
+<script>
+/* ------------ Monthly Reset --------------- */
+(function(){
+  const month = new Date().getMonth();
+  const saved = Number(localStorage.getItem("lastResetMonth"));
+  if (saved !== month) {
+    localStorage.removeItem("shiftProgress");
+    localStorage.setItem("dailyProgress", "0");
+    localStorage.setItem("lastResetMonth", String(month));
+  }
+})();
+
+/* ------------ Radar Graph (Single Polygon) --------------- */
+
+// Get daily progress (0–100)
+let percent = Number(localStorage.getItem("dailyProgress") || 0);
+
+// 6 category sections (you can rename later)
+let labels = ["Deep Study","Exercise","Shift 1","Shift 2","Shift 3","Night Routine"];
+let values = new Array(labels.length).fill(Math.round(percent / labels.length));
+
+const ctx = document.getElementById("radarChart").getContext("2d");
+new Chart(ctx, {
+  type: "radar",
+  data: {
+    labels: labels,
+    datasets: [{
+      data: values,
+      borderWidth: 2,
+      borderColor: "#8b5cf6",
+      pointBackgroundColor: "#c4b5fd",
+      backgroundColor: "rgba(139, 92, 246, 0.25)"
+    }]
+  },
+  options: {
+    scales: {
+      r: { 
+        angleLines: { color: "#444" },
+        grid: { color: "#333" },
+        pointLabels: { color: "#ccc" },
+        ticks: { display: false, max: 100 }
+      }
+    },
+    plugins: { legend: { display: false } }
+  }
+});
+
+/* ------------ MONTHLY SCORE SYSTEM --------------- */
+
+// Initialize monthly score storage if missing
+let monthlyScores = JSON.parse(localStorage.getItem("monthlyScores")) || [];
+
+// Ensure length = number of days passed this month
+let today = new Date().getDate(); // day of month 1-31
+if (monthlyScores.length < today) {
+  monthlyScores.length = today;
+  monthlyScores.fill(0, 0, today);
+  localStorage.setItem("monthlyScores", JSON.stringify(monthlyScores));
+}
+
+// Function to add score for today (Call this when tasks complete)
+function addMonthlyScore(score) {
+  let d = new Date().getDate() - 1; // index
+  monthlyScores[d] = (monthlyScores[d] || 0) + score;
+  localStorage.setItem("monthlyScores", JSON.stringify(monthlyScores));
+  updateMonthlyChart();
+}
+
+/* ------------ MONTHLY BAR CHART --------------- */
+const mtx = document.getElementById("monthlyChart").getContext("2d");
+
+let monthlyChart = new Chart(mtx, {
+  type: "bar",
+  data: {
+    labels: Array.from({length: today}, (_, i) => i + 1),
+    datasets: [{
+      data: monthlyScores,
+      borderWidth: 1,
+      backgroundColor: "rgba(139, 92, 246, 0.35)",
+      borderColor: "#8b5cf6"
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: "#333" } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Live update function
+function updateMonthlyChart() {
+  monthlyChart.data.datasets[0].data = monthlyScores;
+  monthlyChart.update();
+}
+
+</script>
+
+</body>
+</html>

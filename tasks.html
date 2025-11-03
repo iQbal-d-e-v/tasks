@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Today's Tasks</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body {
+  background: #000;
+  color: #fff;
+  font-family: "Poppins", sans-serif;
+  margin: 0;
+  padding-top: 70px; /* space for fixed nav */
+}
+
+/* Top Navigation */
+.navbar {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  padding: 10px 0;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  z-index: 999;
+}
+.navbar a button {
+  background: rgba(255,255,255,0.13);
+  border: none;
+  padding: 10px 20px;
+  border-radius: 12px;
+  color: white;
+  font-size: 14px;
+  transition: 0.25s;
+}
+.navbar a button:hover {
+  background: #6d28d9;
+  transform: translateY(-2px);
+}
+
+/* Task List Styling (Glass UI Card) */
+.task-box {
+  width: 90%;
+  max-width: 430px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(8px);
+  border-radius: 18px;
+  padding: 18px;
+  margin: auto;
+  box-shadow: 0 0 25px rgba(138,43,226,0.35);
+}
+
+/* Each Task Row */
+.task-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.09);
+}
+.task-item:last-child {
+  border-bottom: none;
+}
+
+/* Checkbox UI */
+.task-item input {
+  width: 20px;
+  height: 20px;
+  accent-color: #8b5cf6;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ✅ FIXED NAV BAR -->
+<div class="navbar">
+  <a href="index.html"><button>Dashboard</button></a>
+  <a href="tasks.html"><button>Tasks</button></a>
+  <a href="time.html"><button>Remaining Time</button></a>
+</div>
+
+<h1 class="text-xl font-semibold text-center mb-3">Today's Tasks</h1>
+<p class="text-center mb-4 text-lg opacity-80" id="dayType"></p>
+
+<div class="task-box" id="taskList"></div>
+
+<div class="flex justify-center mt-8">
+  <button id="saveBtn" class="px-6 py-3 rounded-xl text-white text-lg transition bg-gradient-to-r from-purple-600 to-indigo-600 hover:scale-105">
+    Save & Go Home
+  </button>
+</div>
+
+<script>
+// ---------- DEFINE TASKS ----------
+const tasks = {
+ weekday: [
+    ["4:00 - 4:15", "Wake up & Fresh"],
+    ["4:15 - 5:30", "Revision / Deep Study"],
+    ["5:30 - 6:00", "Exercise"],
+    ["6:00 - 6:30", "Breakfast (Chana + Moong)"],
+    ["6:30 - 9:30", "1st Study Shift"],
+    ["9:30 - 10:00", "Breakfast (Roti + Sabji)"],
+    ["10:00 - 1:00", "2nd Study Shift"],
+    ["1:00 - 2:00", "Lunch + Rest + Bath"],
+    ["2:00 - 5:00", "3rd Study Shift"],
+    ["5:00 - 6:30", "Evening Break"],
+    ["6:30 - 8:30", "4th Study/Work Shift"],
+    ["8:30 - 9:00", "Talk with Myself"],
+    ["9:00 - 9:30", "Wash Face & Sleep"]
+ ],
+ weekend: [
+    ["5:30 - 6:00", "Wake Up"],
+    ["6:00 - 6:30", "Exercise"],
+    ["6:30 - 9:00", "Revision"],
+    ["9:00 - 10:00", "Breakfast + Break"],
+    ["10:00 - 11:30", "1st Study Shift"],
+    ["11:30 - 12:30", "Wash Clothes + Cleaning + Bath"],
+    ["12:30 - 1:30", "Rest / Music / Relax"],
+    ["1:30 - 2:00", "Lunch"],
+    ["2:00 - 3:00", "2nd Study Shift"],
+    ["3:00 - 5:00", "Outside Market Work"],
+    ["5:00 - 6:00", "Back Home + Snacks"],
+    ["6:00 - 8:00", "3rd Study Shift"],
+    ["8:00 - 8:30", "Dinner"],
+    ["8:30 - 9:00", "Night Relax"],
+    ["9:00 - 9:30", "Go To Sleep"]
+ ]
+};
+
+// ---------- DETECT DAY TYPE ----------
+const dayNames = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const today = new Date();
+const todayName = dayNames[today.getDay()];
+let dayType = (todayName === "Fri" || todayName === "Mon") ? "weekend" : "weekday";
+
+document.getElementById("dayType").innerText = todayName + " • " + dayType.toUpperCase();
+
+// ---------- DISPLAY TASKS ----------
+const taskContainer = document.getElementById("taskList");
+
+tasks[dayType].forEach((task, index) => {
+    taskContainer.innerHTML += `
+      <div class="task-item">
+        <span class="text-sm opacity-90">${task[0]}</span>
+        <span class="flex-1 text-center text-md">${task[1]}</span>
+        <input type="checkbox" id="task${index}">
+      </div>
+    `;
+});
+
+// ---------- SAVE PROGRESS ----------
+document.getElementById("saveBtn").addEventListener("click", () => {
+    const checkboxes = document.querySelectorAll("input[type='checkbox']");
+    let completed = [...checkboxes].filter(cb => cb.checked).length;
+    let percentage = Math.round((completed / checkboxes.length) * 100);
+
+    localStorage.setItem("dailyProgress", percentage);
+
+    let weekly = JSON.parse(localStorage.getItem("weeklyProgress")) || [0,0,0,0,0,0,0];
+    weekly[today.getDay()] = percentage;
+    localStorage.setItem("weeklyProgress", JSON.stringify(weekly));
+
+    window.location.href = "index.html";
+});
+</script>
+
+</body>
+</html>
